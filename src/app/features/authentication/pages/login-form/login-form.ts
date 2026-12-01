@@ -6,6 +6,7 @@ import { tap } from 'rxjs';
 import { UserApi } from '../../../../core/services/user-api';
 import { setErrorMessage } from '../../../../shared/utils/set-error-message';
 import { ILoginParams } from '../../models/login-params';
+import { UserInfosStore } from '../../../../core/services/user-infos-store';
 
 @Component({
   selector: 'app-login-form',
@@ -16,6 +17,7 @@ import { ILoginParams } from '../../models/login-params';
 export class LoginForm {
   private readonly _userApi = inject(UserApi);
   private readonly _router = inject(Router);
+  private readonly _userInfosStore = inject(UserInfosStore);
 
   loginModel = signal<ILoginParams>({
     email: '',
@@ -37,14 +39,16 @@ export class LoginForm {
     stream: ({ params }) =>
       this._userApi
         .login(params.email, params.password)
-        .pipe(tap(() => this._router.navigate(['/explore']))),
+        .pipe(
+          tap(({ user: { id, name, email } }) => this._userInfosStore.setUserInfos({id, name, email})),
+          tap(() => this._router.navigate(['/explore']))
+        ),
   });
 
   loginError = computed(() => setErrorMessage(this.loginResource.error()));
 
   login() {
     const credentials = this.loginForm().value();
-
     this.loginParams.set(credentials);
   }
 }

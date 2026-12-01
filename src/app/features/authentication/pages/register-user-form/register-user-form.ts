@@ -1,8 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { UserApi } from '../../../../core/services/user-api';
-import { Router } from '@angular/router';
 import { IRegisterParams } from '../../models/register-params';
 import { email, form, maxLength, minLength, required, Field } from '@angular/forms/signals';
+import { confirmPassword } from '../../validators/confirm-password';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { setErrorMessage } from '../../../../shared/utils/set-error-message';
 
 @Component({
   selector: 'app-register-user-form',
@@ -12,22 +14,45 @@ import { email, form, maxLength, minLength, required, Field } from '@angular/for
 })
 export class RegisterUserForm {
   private readonly _userApi = inject(UserApi);
-  private readonly _router = inject(Router);
 
   registerModel = signal<IRegisterParams>({
     name: '',
     email: '',
     password: '',
+    confirmPassword: '',
   });
 
   registerForm = form(this.registerModel, (fieldPath) => {
     required(fieldPath.name, { message: 'O nome é obrigatório.' });
-    maxLength(fieldPath.name, 200, { message: 'O nome deve ter no máximo 200 caracteres.' });
+    maxLength(fieldPath.name, 100);
 
     required(fieldPath.email, { message: 'O E-mail é obrigatório.' });
     email(fieldPath.email, { message: 'O E-mail está inválido.' });
 
     required(fieldPath.password, { message: 'A senha é obrigatória.' });
-    minLength(fieldPath.password, 8, { message: 'A senha deve conter no mínimo 8 caracteres.' })
+    minLength(fieldPath.password, 8, { message: 'A senha deve conter no mínimo 8 caracteres.' });
+
+    confirmPassword(fieldPath.confirmPassword, fieldPath.password);
   });
+
+  registerParams = signal<IRegisterParams | undefined>(undefined);
+
+  registerResource = rxResource({
+    params: () => this.registerParams(),
+    stream: ({ params }) =>
+      this._userApi
+        .register(params.name, params.email, params.password)
+  })
+
+  registerError = computed(() => setErrorMessage(this.registerResource.error()));
+
+  successMessage = computed(() => {
+    const SUCCESS_REGISTRATION = this.registerResource.hasValue();
+    return SUCCESS_REGISTRATION ? 'Usuário cadastrado com sucesso!' : undefined;
+  });
+
+  register() {
+    const userInfos = this.registerForm().value();
+    this.registerParams.set(userInfos);
+  }
 }

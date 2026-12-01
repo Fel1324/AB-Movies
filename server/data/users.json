@@ -64,5 +64,17 @@
     "name": "Rocket",
     "email": "rocket@teste.com",
     "password": "123"
+  },
+  {
+    "id": 1794839306364,
+    "name": "Rafael",
+    "email": "Rafael@gmail.com",
+    "password": "123123123"
+  },
+  {
+    "id": 1794854889735,
+    "name": "dontkillme",
+    "email": "dont@g.com",
+    "password": "123123123"
   }
 ]
