@@ -1,7 +1,9 @@
-import { Component, inject, input, linkedSignal, signal, WritableSignal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal, WritableSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MoviesApi } from '../../services/movies-api';
 import { DecimalPipe } from '@angular/common';
+import { tap } from 'rxjs';
+import { FavoritesApi } from '../../../../shared/services/favorites-api';
 
 @Component({
   selector: 'app-movie-details',
@@ -11,6 +13,7 @@ import { DecimalPipe } from '@angular/common';
 })
 export class MovieDetails {
   private readonly _moviesApi = inject(MoviesApi);
+  private readonly _favoritesApi = inject(FavoritesApi);
   readonly BASE_URL = 'http://localhost:3000';
 
   id = input.required<string>();
@@ -31,56 +34,68 @@ export class MovieDetails {
     return this.movieDetailsResource.value();
   })
 
-  //////////////////////
+  currentRating = signal<number | undefined>(0);
 
-  reviewsCount = 5;
-  // Apenas uma array de 5 elementos para o @for loop
-  stars = new Array(5);
+  starsStatusFilled = computed(() => {
+    const rating = this.currentRating() ?? 0;
+    const boolArray = [0, 1, 2, 3, 4].map((index) => index < rating);
 
-  // Sinais para controle de estado
-  isFavorite: WritableSignal<boolean> = signal(false);
-  currentRating: WritableSignal<number> = signal(4); // Inicia com 4 estrelas preenchidas
+    return boolArray;
+  });
 
-  constructor() {}
+  rateMovieResource = rxResource({
+    params: () => {
+      const rating = this.currentRating() ?? 0;
 
-  /**
-   * Verifica se a estrela em um dado índice deve estar preenchida (roxa).
-   * Substitui o [ngClass] no template.
-   */
-  isStarFilled(index: number): boolean {
-    // O índice (base 0) deve ser menor que o rating (base 1) para ser preenchido
-    return index < this.currentRating();
-  }
+      if(rating > 0) return { id: +this.id(), rating }
 
-  /**
-   * Alterna o estado de favorito do filme.
-   */
-  toggleFavorite() {
-    this.isFavorite.update((value) => !value);
-    console.log(`Filme agora é favorito: ${this.isFavorite()}`);
-  }
+      return undefined
+    },
+    stream: ({ params }) => this._moviesApi.rateMovie(params.id, params.rating).pipe(
+      tap((movieUpdated) => this.movieDetails.set(movieUpdated))
+    )
+  });
 
-  /**
-   * Define o rating do filme baseado no clique na estrela.
-   */
-  setRating(event: MouseEvent) {
-    const target = event.target as SVGElement;
+  isMovieFavoriteResource = rxResource({
+    params: () => this.id(),
+    stream: ({ params }) => this._favoritesApi.isMovieInFavorites(+params)
+  })
 
-    // Encontra o elemento SVG que tem o data-rating
-    const ratingElement = target.closest('svg');
+  isFavorite = linkedSignal(() => {
+    const ERROR_ON_RESPONSE = !!this.isMovieFavoriteResource.error();
 
-    if (ratingElement) {
-      const newRating = parseInt(ratingElement.getAttribute('data-rating') || '0', 10);
+    if(ERROR_ON_RESPONSE) return false;
 
-      // Lógica de toggle: se clicar na estrela atual, zera. Senão, define o novo rating.
-      if (newRating === this.currentRating()) {
-        this.currentRating.set(0);
-      } else {
-        this.currentRating.set(newRating);
+    return this.isMovieFavoriteResource.value() ?? false;
+  });
+
+  toggleFavoriteParams = signal<boolean | undefined>(undefined);
+
+  toggleMovieFavoriteResource = rxResource({
+    params: () => {
+      const status = this.toggleFavoriteParams();
+
+      if(status === undefined) return undefined;
+
+      return {
+        currentFavoriteStatus: status,
+        movieId: +this.id(),
       }
+    },
+    stream: ({ params }) => this._favoritesApi.toggleMovieFavorites(params.currentFavoriteStatus, params.movieId).pipe(
+      tap(() => this.isFavorite.update((cv) => !cv))
+    ),
+  })
 
-      console.log(`Nova avaliação definida: ${this.currentRating()}`);
-      // Lógica de backend iria aqui
+  toggleFavorite() {
+    this.toggleFavoriteParams.set(this.isFavorite());
+  }
+
+  updateRating(newRating: number) {
+    if(newRating === this.currentRating()) {
+      this.currentRating.set(0);
+    } else {
+      this.currentRating.set(newRating);
     }
   }
 }
