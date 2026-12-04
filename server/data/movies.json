@@ -6,8 +6,8 @@
     "genero": "Sci-Fi",
     "anoLancamento": 2021,
     "caminhoImagem": "/uploads/image-1765666339432-345152340.jpg",
-    "qtdVotos": 118,
-    "mediaVotos": 3.4855
+    "qtdVotos": 122,
+    "mediaVotos": 3.5188
   },
   {
     "id": 1765666870211,
@@ -18,16 +18,6 @@
     "caminhoImagem": "/uploads/image-1765666870177-14156342.jpg",
     "qtdVotos": 221,
     "mediaVotos": 4.748
-  },
-  {
-    "id": 1796303448338,
-    "titulo": "Breaking Bad",
-    "descricao": "Série de Breaking Bad",
-    "genero": "Ação",
-    "anoLancamento": 2013,
-    "caminhoImagem": "/uploads/image-1796303448334-801002424.jpg",
-    "qtdVotos": 9,
-    "mediaVotos": 4.1111
   },
   {
     "id": 1796304107400,
