@@ -36,7 +36,37 @@
     "genero": "Aventura",
     "anoLancamento": 2001,
     "caminhoImagem": "/uploads/image-1796304107396-376255004.jpg",
-    "qtdVotos": 42,
-    "mediaVotos": 4.6665
+    "qtdVotos": 301,
+    "mediaVotos": 4.9502
+  },
+  {
+    "id": 1796391256048,
+    "titulo": "Harry Potter",
+    "descricao": "Harry Potter filmes de magia",
+    "genero": "Fantasia",
+    "anoLancamento": 2001,
+    "caminhoImagem": "/uploads/image-1796391256043-930682641.jpg",
+    "qtdVotos": 2,
+    "mediaVotos": 4.5
+  },
+  {
+    "id": 1796391955901,
+    "titulo": "Star Wars",
+    "descricao": "Melhor filme de guerras espaciais",
+    "genero": "Sci-Fi",
+    "anoLancamento": 1997,
+    "caminhoImagem": "/uploads/image-1796391955896-547355158.jpg",
+    "qtdVotos": 1,
+    "mediaVotos": 5
+  },
+  {
+    "id": 1796392267992,
+    "titulo": "Vingadores Ultimato",
+    "descricao": "Um dos melhores filmes de super heróis",
+    "genero": "Heróis",
+    "anoLancamento": 2019,
+    "caminhoImagem": "/uploads/image-1796392267969-412252628.png",
+    "qtdVotos": 1,
+    "mediaVotos": 5
   }
 ]

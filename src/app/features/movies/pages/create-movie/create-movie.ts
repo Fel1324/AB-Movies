@@ -3,7 +3,8 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MoviesApi } from '../../services/movies-api';
 import { setErrorMessage } from '../../../../shared/utils/set-error-message';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { tap } from 'rxjs';
 
 @Component({
   selector: 'app-create-movie',
@@ -13,6 +14,7 @@ import { RouterLink } from '@angular/router';
 })
 export class CreateMovie {
   private readonly _moviesApi = inject(MoviesApi);
+  private readonly _router = inject(Router);
 
   title = signal<string>('');
   year = signal<number | undefined>(undefined);
@@ -26,7 +28,9 @@ export class CreateMovie {
 
   createMovieResource = rxResource({
     params: () => this.movieFormData(),
-    stream: ({ params }) => this._moviesApi.createMovie(params),
+    stream: ({ params }) => this._moviesApi.createMovie(params).pipe(
+      tap(() => this._router.navigate(['/explore'])),
+    ),
   })
 
   errorMessage = computed(() => setErrorMessage(this.createMovieResource.error()));

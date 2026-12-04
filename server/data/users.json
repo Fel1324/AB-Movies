@@ -106,5 +106,11 @@
     "name": "gabjose",
     "email": "gabjose@g.com",
     "password": "123123123"
+  },
+  {
+    "id": 1796391007567,
+    "name": "banana",
+    "email": "banana@gmail.com",
+    "password": "123132123"
   }
 ]
