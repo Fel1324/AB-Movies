@@ -76,5 +76,35 @@
     "name": "dontkillme",
     "email": "dont@g.com",
     "password": "123123123"
+  },
+  {
+    "id": 1796384477494,
+    "name": "Gabriel",
+    "email": "Gabriel@gmail.com",
+    "password": "123123123"
+  },
+  {
+    "id": 1796384830081,
+    "name": "Jason",
+    "email": "jason@gmail.com",
+    "password": "123123123"
+  },
+  {
+    "id": 1796386672633,
+    "name": "teste529",
+    "email": "teste529@teste529.com",
+    "password": "321321321"
+  },
+  {
+    "id": 1796387262918,
+    "name": "Palmeiras",
+    "email": "palmeiras@gmail.com",
+    "password": "123123123"
+  },
+  {
+    "id": 1796388090968,
+    "name": "gabjose",
+    "email": "gabjose@g.com",
+    "password": "123123123"
   }
 ]

@@ -5,6 +5,9 @@ import { email, form, maxLength, minLength, required, Field } from '@angular/for
 import { confirmPassword } from '../../validators/confirm-password';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { setErrorMessage } from '../../../../shared/utils/set-error-message';
+import { tap } from 'rxjs';
+import { Router } from '@angular/router';
+import { UserInfosStore } from '../../../../core/services/user-infos-store';
 
 @Component({
   selector: 'app-register-user-form',
@@ -14,6 +17,8 @@ import { setErrorMessage } from '../../../../shared/utils/set-error-message';
 })
 export class RegisterUserForm {
   private readonly _userApi = inject(UserApi);
+  private readonly _userInfosStore = inject(UserInfosStore);
+  private readonly _router = inject(Router);
 
   registerModel = signal<IRegisterParams>({
     name: '',
@@ -42,6 +47,10 @@ export class RegisterUserForm {
     stream: ({ params }) =>
       this._userApi
         .register(params.name, params.email, params.password)
+        .pipe(
+          tap((user) => this._userInfosStore.setUserEmail(user.email)),
+          tap(() => this._router.navigate(['/auth']))
+        )
   })
 
   registerError = computed(() => setErrorMessage(this.registerResource.error()));

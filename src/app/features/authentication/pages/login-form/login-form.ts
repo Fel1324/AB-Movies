@@ -20,7 +20,7 @@ export class LoginForm {
   private readonly _userInfosStore = inject(UserInfosStore);
 
   loginModel = signal<ILoginParams>({
-    email: '',
+    email: this._userInfosStore.userEmail() ?? '',
     password: '',
   });
 

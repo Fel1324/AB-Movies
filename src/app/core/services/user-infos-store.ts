@@ -7,8 +7,7 @@ import { IUserInfos } from "../../shared/models/user-infos";
 export class UserInfosStore {
   private readonly USER_NAME_KEY = 'user-name';
   private readonly user = signal<IUserInfos | undefined>(undefined);
-
-  userInfos = this.user.asReadonly();
+  readonly userEmail = signal<string | undefined>(undefined);
 
   userName = computed(() => {
     const HAS_USER = this.user();
@@ -21,11 +20,15 @@ export class UserInfosStore {
 
   setUserInfos(user: IUserInfos) {
     this.user.set(user);
-
     localStorage.setItem(this.USER_NAME_KEY, user.name);
+  }
+
+  setUserEmail(email: string) {
+    this.userEmail.set(email);
   }
 
   removeUser() {
     localStorage.removeItem(this.USER_NAME_KEY);
+    this.userEmail.set(undefined);
   }
 }
